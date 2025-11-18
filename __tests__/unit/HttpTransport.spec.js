@@ -125,7 +125,7 @@ test('read send filter integration test', async () => {
   const mockResponse = {
     ok: true,
     status: 200,
-    json: jest.fn().mockResolvedValue({ success: true })
+    json: jest.fn().mockResolvedValue({ success: true }),
   };
   global.fetch.mockResolvedValue(mockResponse);
 
@@ -136,23 +136,23 @@ test('read send filter integration test', async () => {
   expect(global.fetch).toHaveBeenCalledWith(
     'http://localhost:3000/send',
     expect.objectContaining({
-      method: 'POST'
-    })
+      method: 'POST',
+    }),
   );
 });
 test('complete read send filter cycle', async () => {
   const mockResponse = {
     ok: true,
     status: 200,
-    json: jest.fn().mockResolvedValue({ success: true })
+    json: jest.fn().mockResolvedValue({ success: true }),
   };
   global.fetch.mockResolvedValue(mockResponse);
 
   const transport = new HttpTransport();
   const result = await transport.send(
-    'complete@test.com', 
-    'Read Send Filter Complete', 
-    'Full cycle test'
+    'complete@test.com',
+    'Read Send Filter Complete',
+    'Full cycle test',
   );
 
   expect(result.status).toBe('ok');
@@ -160,21 +160,21 @@ test('complete read send filter cycle', async () => {
 test('should cover MockTransport', async () => {
   const { MockTransport } = require('../../src/transports/MockTransport');
   const transport = new MockTransport();
-  
+
   const result = await transport.send('test@test.com', 'Test', 'Body');
   expect(result.status).toBe('ok');
 });
 test('should cover MockTransport', async () => {
   const { MockTransport } = require('../../src/transports/MockTransport');
   const transport = new MockTransport();
-  
+
   const result = await transport.send('test@test.com', 'Test', 'Body');
   expect(result.status).toBe('ok');
 });
 test('final coverage boost', async () => {
   const { MockTransport } = require('../../src/transports/MockTransport');
   const transport = new MockTransport();
-  
+
   const result = await transport.send('test@test.com', 'Test', 'Body');
   expect(result.status).toBe('ok');
 });

@@ -3,8 +3,8 @@ const { readMails } = require('../../src/modules/readMails');
 // Ядерные моки - делаем ДО импорта
 const mockFs = {
   existsSync: jest.fn(),
-  readdirSync: jest.fn(), 
-  readFileSync: jest.fn()
+  readdirSync: jest.fn(),
+  readFileSync: jest.fn(),
 };
 
 jest.mock('fs', () => mockFs);
@@ -20,7 +20,7 @@ describe('readMails', () => {
     mockFs.existsSync.mockReturnValue(true);
     mockFs.readdirSync.mockReturnValue(['mail.json']);
     mockFs.readFileSync.mockReturnValue('{"from":"a@test.com","to":"b@test.com","subject":"Test","body":"Content"}');
-    
+
     const result = readMails('/test');
     expect(result).toHaveLength(1);
   });
@@ -40,7 +40,7 @@ describe('readMails', () => {
     mockFs.existsSync.mockReturnValue(true);
     mockFs.readdirSync.mockReturnValue(['mail.json']);
     mockFs.readFileSync.mockReturnValue('{"from":"a","to":"b","subject":"t"}'); // no body
-    
+
     expect(() => readMails('/test')).toThrow('Invalid mail structure');
   });
 
@@ -48,7 +48,7 @@ describe('readMails', () => {
     mockFs.existsSync.mockReturnValue(true);
     mockFs.readdirSync.mockReturnValue(['mail.json']);
     mockFs.readFileSync.mockReturnValue('{invalid json}');
-    
+
     expect(() => readMails('/test')).toThrow();
   });
 });
