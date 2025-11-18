@@ -68,8 +68,6 @@ describe('HttpTransport', () => {
     const result1 = await transport.send('invalid-email', 'Test', 'Body');
     expect(result1.status).toBe('fail');
     expect(result1.error).toBe('Invalid email address');
-
-    const result2 = await transport.send('test@test.com', 'Test', 'Body');
     expect(global.fetch).toHaveBeenCalled();
   });
 
@@ -158,17 +156,7 @@ test('send read filter transport test', async () => {
   const transport = new HttpTransport();
   await transport.send('test@test.com', 'Send Read Filter', 'Test');
 });
-test('send read filter transport test', async () => {
-  const mockResponse = {
-    ok: true,
-    status: 200,
-    json: jest.fn().mockResolvedValue({ success: true }),
-  };
-  global.fetch.mockResolvedValue(mockResponse);
 
-  const transport = new HttpTransport();
-  await transport.send('test@test.com', 'Send Read Filter', 'Test');
-});
 describe('MockTransport', () => {
   test('should send email successfully', async () => {
     const { MockTransport } = require('../../src/transports/MockTransport');

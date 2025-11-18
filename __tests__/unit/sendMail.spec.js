@@ -181,8 +181,8 @@ describe('sendMail', () => {
   });
 
   test('send should handle read transport errors', async () => {
-    const mockTransport = { 
-      send: jest.fn().mockResolvedValue({ status: 'fail', error: 'Read timeout' }) 
+    const mockTransport = {
+      send: jest.fn().mockResolvedValue({ status: 'fail', error: 'Read timeout' }),
     };
     const mockLogger = { log: jest.fn() };
 
@@ -191,8 +191,8 @@ describe('sendMail', () => {
   });
 
   test('send should filter invalid email formats', async () => {
-    const mockTransport = { 
-      send: jest.fn().mockResolvedValue({ status: 'fail', error: 'Invalid email' }) 
+    const mockTransport = {
+      send: jest.fn().mockResolvedValue({ status: 'fail', error: 'Invalid email' }),
     };
     const mockLogger = { log: jest.fn() };
 

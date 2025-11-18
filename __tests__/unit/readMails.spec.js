@@ -52,7 +52,7 @@ describe('readMails', () => {
     expect(() => readMails('/test')).toThrow();
   });
 
-  // Студенческие тесты для ключевого слова "read"  
+  // Студенческие тесты для ключевого слова "read"
   test('read multiple valid mail files', () => {
     mockFs.existsSync.mockReturnValue(true);
     mockFs.readdirSync.mockReturnValue(['mail1.json', 'mail2.json', 'mail3.json']);
@@ -74,15 +74,14 @@ describe('readMails', () => {
   test('read should filter corrupted JSON files', () => {
     mockFs.existsSync.mockReturnValue(true);
     mockFs.readdirSync.mockReturnValue(['good.json', 'bad.json']);
-    
+
     let callCount = 0;
     mockFs.readFileSync.mockImplementation(() => {
-      callCount++;
+      callCount += 1;
       if (callCount === 1) {
         return '{"from":"test@test.com","to":"user@test.com","subject":"Good","body":"Content"}';
-      } else {
-        return '{invalid json}';
       }
+      return '{invalid json}';
     });
 
     expect(() => readMails('/test')).toThrow();

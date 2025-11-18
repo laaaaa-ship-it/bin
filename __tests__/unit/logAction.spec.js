@@ -48,10 +48,10 @@ describe('ConsoleLogger', () => {
   test('should log to console', () => {
     const { ConsoleLogger } = require('../../src/loggers/ConsoleLogger');
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-    
+
     const logger = new ConsoleLogger();
     logger.log('INFO', 'Test message');
-    
+
     expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Test message'));
     consoleSpy.mockRestore();
   });
@@ -59,12 +59,12 @@ describe('ConsoleLogger', () => {
   test('console send read filter logs', () => {
     const { ConsoleLogger } = require('../../src/loggers/ConsoleLogger');
     const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-    
+
     const logger = new ConsoleLogger();
     logger.log('SEND', 'Email sent');
     logger.log('READ', 'Email read');
     logger.log('FILTER', 'Email filtered');
-    
+
     expect(consoleSpy).toHaveBeenCalledTimes(3);
     consoleSpy.mockRestore();
   });
@@ -78,7 +78,7 @@ describe('MemoryLogger', () => {
 
     logger.log('INFO', 'Message 1');
     logger.log('ERROR', 'Message 2');
-    
+
     const logs = logger.getLogs();
     expect(logs).toHaveLength(2);
     expect(logs[0].type).toBe('INFO');
@@ -91,7 +91,7 @@ describe('MemoryLogger', () => {
 
     logger.log('INFO', 'Test message');
     expect(logger.getLogs()).toHaveLength(1);
-    
+
     logger.clear();
     expect(logger.getLogs()).toHaveLength(0);
   });
@@ -101,9 +101,9 @@ describe('MemoryLogger', () => {
     const logger = new MemoryLogger();
 
     logger.log('SEND', 'Send operation');
-    logger.log('READ', 'Read operation'); 
+    logger.log('READ', 'Read operation');
     logger.log('FILTER', 'Filter operation');
-    
+
     const logs = logger.getLogs();
     expect(logs).toHaveLength(3);
     expect(logs[0].message).toBe('Send operation');

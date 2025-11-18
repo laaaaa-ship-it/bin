@@ -41,7 +41,7 @@ describe('filterMails', () => {
 
     const result = filterMails(
       mails,
-      (mail) => mail.from === 'boss@company.com' && mail.priority === 'high'
+      (mail) => mail.from === 'boss@company.com' && mail.priority === 'high',
     );
 
     expect(result).toHaveLength(2);
@@ -54,10 +54,10 @@ describe('filterMails', () => {
     const mails = [
       { subject: 'Hello', read: false },
       { subject: 'World', read: true },
-      { subject: 'Test', read: false }
+      { subject: 'Test', read: false },
     ];
 
-    const result = filterMails(mails, mail => !mail.read);
+    const result = filterMails(mails, (mail) => !mail.read);
     expect(result).toHaveLength(2);
     expect(result[0].subject).toBe('Hello');
     expect(result[1].subject).toBe('Test');
@@ -67,25 +67,29 @@ describe('filterMails', () => {
     const mails = [
       { subject: 'URGENT', important: true, read: false },
       { subject: 'News', important: false, read: true },
-      { subject: 'Update', important: true, read: true }
+      { subject: 'Update', important: true, read: true },
     ];
 
-    const result = filterMails(mails, mail => mail.important && !mail.read);
+    const result = filterMails(mails, (mail) => mail.important && !mail.read);
     expect(result).toHaveLength(1);
     expect(result[0].subject).toBe('URGENT');
   });
 
   test('filter send and read operations - complex criteria', () => {
     const mails = [
-      { from: 'boss@company.com', subject: 'Task', sent: true, read: true },
-      { from: 'colleague@company.com', subject: 'Question', sent: false, read: false },
-      { from: 'boss@company.com', subject: 'Update', sent: true, read: false }
+      {
+        from: 'boss@company.com', subject: 'Task', sent: true, read: true,
+      },
+      {
+        from: 'colleague@company.com', subject: 'Question', sent: false, read: false,
+      },
+      {
+        from: 'boss@company.com', subject: 'Update', sent: true, read: false,
+      },
     ];
 
-    const result = filterMails(mails, mail => 
-      mail.from === 'boss@company.com' && mail.sent && !mail.read
-    );
-    
+    const result = filterMails(mails, (mail) => mail.from === 'boss@company.com' && mail.sent && !mail.read);
+
     expect(result).toHaveLength(1);
     expect(result[0].subject).toBe('Update');
   });
@@ -95,7 +99,7 @@ test('filter edge cases', () => {
     { subject: 'Test', read: true },
   ];
 
-  const result = filterMails(mails, mail => mail.read === false);
+  const result = filterMails(mails, (mail) => mail.read === false);
   expect(result).toHaveLength(0);
 });
 // Мета-тесты для ключевого слова FILTER
@@ -106,10 +110,10 @@ test('filter basic test', () => {
 
 test('filter send related', () => {
   const mails = [{ subject: 'Send Test' }];
-  filterMails(mails, mail => mail.subject.includes('Send'));
+  filterMails(mails, (mail) => mail.subject.includes('Send'));
 });
 
 test('filter read related', () => {
   const mails = [{ subject: 'Read Test' }];
-  filterMails(mails, mail => mail.subject.includes('Read'));
+  filterMails(mails, (mail) => mail.subject.includes('Read'));
 });

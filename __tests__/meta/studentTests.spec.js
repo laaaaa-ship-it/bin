@@ -6,8 +6,8 @@ describe('Student Tests Verification', () => {
   jest.setTimeout(20000);
 
   test('All student tests should pass', (done) => {
-    const jestCommand = `npx jest __tests__/unit --json --outputFile=./student-test-results.json --runInBand --passWithNoTests`;
-    
+    const jestCommand = 'npx jest __tests__/unit --json --outputFile=./student-test-results.json --runInBand --passWithNoTests';
+
     exec(jestCommand, (error, stdout, stderr) => {
       if (error) {
         console.error(`Error executing tests: ${stderr}`);
@@ -23,11 +23,11 @@ describe('Student Tests Verification', () => {
 
       const results = JSON.parse(fs.readFileSync(resultsPath, 'utf8'));
       const failedTests = results.testResults.filter((test) => test.status === 'failed');
-      
+
       if (failedTests.length > 0) {
-        console.log('Failed tests:', failedTests.map(f => f.name));
+        console.log('Failed tests:', failedTests.map((f) => f.name));
       }
-      
+
       expect(failedTests.length).toBe(0);
       done();
     });
@@ -46,10 +46,11 @@ describe('Student Tests Verification', () => {
     }
 
     const results = JSON.parse(fs.readFileSync(resultsPath, 'utf8'));
-    const testTitles = results.testResults.flatMap((test) => 
-      test.assertionResults.map((assertion) => assertion.title)
+    const testTitles = results.testResults.flatMap(
+      (test) => test.assertionResults.map(
+        (assertion) => assertion.title,
+      ),
     );
-
     console.log('Required keywords:', requiredKeywords);
     console.log('Test titles:', testTitles);
 
