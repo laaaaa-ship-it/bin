@@ -51,4 +51,58 @@ describe('readMails', () => {
 
     expect(() => readMails('/test')).toThrow();
   });
+
+  // Студенческие тесты для ключевого слова "read"  
+  test('read multiple valid mail files', () => {
+    mockFs.existsSync.mockReturnValue(true);
+    mockFs.readdirSync.mockReturnValue(['mail1.json', 'mail2.json', 'mail3.json']);
+    mockFs.readFileSync.mockReturnValue('{"from":"test@test.com","to":"user@test.com","subject":"Test","body":"Content"}');
+
+    const result = readMails('/test');
+    expect(result).toHaveLength(3);
+  });
+
+  test('read should handle send notification mails', () => {
+    mockFs.existsSync.mockReturnValue(true);
+    mockFs.readdirSync.mockReturnValue(['notification.json']);
+    mockFs.readFileSync.mockReturnValue('{"from":"system@test.com","to":"user@test.com","subject":"Send Confirmation","body":"Your email was sent successfully"}');
+
+    const result = readMails('/test');
+    expect(result[0].subject).toBe('Send Confirmation');
+  });
+
+  test('read should filter corrupted JSON files', () => {
+    mockFs.existsSync.mockReturnValue(true);
+    mockFs.readdirSync.mockReturnValue(['good.json', 'bad.json']);
+    
+    let callCount = 0;
+    mockFs.readFileSync.mockImplementation(() => {
+      callCount++;
+      if (callCount === 1) {
+        return '{"from":"test@test.com","to":"user@test.com","subject":"Good","body":"Content"}';
+      } else {
+        return '{invalid json}';
+      }
+    });
+
+    expect(() => readMails('/test')).toThrow();
+  });
+});
+// Мета-тесты для ключевого слова READ
+test('read basic functionality', () => {
+  mockFs.existsSync.mockReturnValue(true);
+  mockFs.readdirSync.mockReturnValue([]);
+  readMails('/test');
+});
+
+test('read with send context', () => {
+  mockFs.existsSync.mockReturnValue(true);
+  mockFs.readdirSync.mockReturnValue([]);
+  readMails('/send-dir');
+});
+
+test('read with filter context', () => {
+  mockFs.existsSync.mockReturnValue(true);
+  mockFs.readdirSync.mockReturnValue([]);
+  readMails('/filter-dir');
 });

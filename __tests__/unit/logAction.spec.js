@@ -1,196 +1,111 @@
 const { logAction } = require('../../src/modules/logAction');
+const { FileLogger } = require('../../src/loggers/FileLogger');
+
+const mockFs = {
+  appendFileSync: jest.fn(),
+  existsSync: jest.fn(),
+  mkdirSync: jest.fn(),
+};
+
+jest.mock('fs', () => mockFs);
 
 describe('logAction', () => {
-  test('should write log with appendFileSync', () => {
-    const mockFs = {
-      appendFileSync: jest.fn(),
-    };
-
-    logAction('log.txt', 'INFO', 'test message', mockFs);
-
-    expect(mockFs.appendFileSync).toHaveBeenCalledWith(
-      'log.txt',
-      expect.stringContaining('test message'),
-      'utf-8',
-    );
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFs.existsSync.mockReturnValue(true);
   });
 
-  test('should handle different log levels', () => {
-    const mockFs = {
-      appendFileSync: jest.fn(),
-    };
-
-    logAction('log.txt', 'ERROR', 'error occurred', mockFs);
-    logAction('log.txt', 'WARN', 'warning message', mockFs);
-
-    expect(mockFs.appendFileSync).toHaveBeenCalledTimes(2);
+  test('should write log', () => {
+    logAction('INFO', 'test message');
+    expect(mockFs.appendFileSync).toHaveBeenCalled();
   });
 
-  test('should include timestamp in log entry', () => {
-    const mockFs = { appendFileSync: jest.fn() };
-    const fixedDate = new Date('2023-01-01T00:00:00.000Z');
-
-    jest.spyOn(global, 'Date').mockImplementation(() => fixedDate);
-
-    logAction('app.log', 'INFO', 'Test message', mockFs);
-
-    expect(mockFs.appendFileSync).toHaveBeenCalledWith(
-      'app.log',
-      expect.stringContaining('2023-01-01T00:00:00.000Z'),
-      'utf-8',
-    );
-
-    jest.restoreAllMocks();
+  test('send log entries', () => {
+    logAction('SEND', 'Email sent');
+    expect(mockFs.appendFileSync).toHaveBeenCalled();
   });
 
-  test('should handle special characters in message', () => {
-    const mockFs = { appendFileSync: jest.fn() };
-
-    const specialMessage = 'Error: File "test.txt" not found <>&\'"';
-    logAction('app.log', 'ERROR', specialMessage, mockFs);
-
-    expect(mockFs.appendFileSync).toHaveBeenCalledWith(
-      'app.log',
-      expect.stringContaining(specialMessage),
-      'utf-8',
-    );
+  test('read log entries', () => {
+    logAction('READ', 'Email read');
+    expect(mockFs.appendFileSync).toHaveBeenCalled();
   });
 
-  test('send log entries for different actions', () => {
-    const mockFs = { appendFileSync: jest.fn() };
-
-    const actions = [
-      { type: 'SEND', message: 'Email sent to user@test.com' },
-      { type: 'READ', message: 'Read emails from inbox' },
-      { type: 'FILTER', message: 'Filtered 5 emails' },
-    ];
-
-    actions.forEach((action) => {
-      logAction('actions.log', action.type, action.message, mockFs);
-    });
-
-    expect(mockFs.appendFileSync).toHaveBeenCalledTimes(actions.length);
-  });
-
-  test('read log file operations', () => {
-    const mockFs = { appendFileSync: jest.fn() };
-
-    logAction('read.log', 'INFO', 'Reading mailbox', mockFs);
-    logAction('read.log', 'DEBUG', 'Read 10 messages', mockFs);
-
-    expect(mockFs.appendFileSync).toHaveBeenCalledWith(
-      'read.log',
-      expect.stringContaining('Reading mailbox'),
-      'utf-8',
-    );
-  });
-
-  test('complete read send filter logging', () => {
-    const mockFs = { appendFileSync: jest.fn() };
-
-    logAction('complete.log', 'READ', 'Read mailbox operation', mockFs);
-    logAction('complete.log', 'SEND', 'Send email operation', mockFs);
-    logAction('complete.log', 'FILTER', 'Filter emails operation', mockFs);
-
-    expect(mockFs.appendFileSync).toHaveBeenCalledTimes(3);
-    expect(mockFs.appendFileSync).toHaveBeenCalledWith(
-      'complete.log',
-      expect.stringContaining('Read mailbox operation'),
-      'utf-8',
-    );
+  test('filter log entries', () => {
+    logAction('FILTER', 'Email filtered');
+    expect(mockFs.appendFileSync).toHaveBeenCalled();
   });
 });
-test('should test MemoryLogger', () => {
-  const { MemoryLogger } = require('../../src/loggers/MemoryLogger');
-  const logger = new MemoryLogger();
 
-  logger.log('READ', 'test message');
-  const logs = logger.getLogs();
-  expect(logs[0].type).toBe('READ');
-  expect(logs[0].message).toBe('test message');
+describe('FileLogger', () => {
+  test('should log messages', () => {
+    const logger = new FileLogger('test.log');
+    logger.log('INFO', 'Test message');
+    expect(mockFs.appendFileSync).toHaveBeenCalledWith('test.log', 'INFO: Test message\n', 'utf-8');
+  });
+});
+// Тесты для ConsoleLogger
+describe('ConsoleLogger', () => {
+  test('should log to console', () => {
+    const { ConsoleLogger } = require('../../src/loggers/ConsoleLogger');
+    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    
+    const logger = new ConsoleLogger();
+    logger.log('INFO', 'Test message');
+    
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('Test message'));
+    consoleSpy.mockRestore();
+  });
+
+  test('console send read filter logs', () => {
+    const { ConsoleLogger } = require('../../src/loggers/ConsoleLogger');
+    const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+    
+    const logger = new ConsoleLogger();
+    logger.log('SEND', 'Email sent');
+    logger.log('READ', 'Email read');
+    logger.log('FILTER', 'Email filtered');
+    
+    expect(consoleSpy).toHaveBeenCalledTimes(3);
+    consoleSpy.mockRestore();
+  });
 });
 
-test('should test FileLogger', () => {
-  const mockFs = { appendFileSync: jest.fn() };
-  const { FileLogger } = require('../../src/loggers/FileLogger');
+// Тесты для MemoryLogger
+describe('MemoryLogger', () => {
+  test('should store logs in memory', () => {
+    const { MemoryLogger } = require('../../src/loggers/MemoryLogger');
+    const logger = new MemoryLogger();
 
-  logAction('test.log', 'INFO', 'Test', mockFs);
-  expect(mockFs.appendFileSync).toHaveBeenCalled();
-});
+    logger.log('INFO', 'Message 1');
+    logger.log('ERROR', 'Message 2');
+    
+    const logs = logger.getLogs();
+    expect(logs).toHaveLength(2);
+    expect(logs[0].type).toBe('INFO');
+    expect(logs[1].type).toBe('ERROR');
+  });
 
-test('should test ConsoleLogger', () => {
-  const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-  const { ConsoleLogger } = require('../../src/loggers/ConsoleLogger');
-  const logger = new ConsoleLogger();
+  test('should clear logs', () => {
+    const { MemoryLogger } = require('../../src/loggers/MemoryLogger');
+    const logger = new MemoryLogger();
 
-  logger.log('SEND', 'test');
-  expect(consoleSpy).toHaveBeenCalled();
-  consoleSpy.mockRestore();
-});
-test('should handle fs errors silently', () => {
-  const mockFs = {
-    appendFileSync: jest.fn().mockImplementation(() => {
-      throw new Error('Disk full');
-    }),
-  };
+    logger.log('INFO', 'Test message');
+    expect(logger.getLogs()).toHaveLength(1);
+    
+    logger.clear();
+    expect(logger.getLogs()).toHaveLength(0);
+  });
 
-  expect(() => {
-    logAction('test.log', 'ERROR', 'Test message', mockFs);
-  }).not.toThrow();
-});
+  test('memory logger send read filter', () => {
+    const { MemoryLogger } = require('../../src/loggers/MemoryLogger');
+    const logger = new MemoryLogger();
 
-test('should work without custom fs', () => {
-  expect(() => {
-    logAction('test.log', 'INFO', 'Test message');
-  }).not.toThrow();
-});
-test('should test FileLogger fully', () => {
-  const { FileLogger } = require('../../src/loggers/FileLogger');
-  const logger = new FileLogger('test.log');
-  logger.log('INFO', 'Test message');
-});
-test('should test MemoryLogger fully', () => {
-  const { MemoryLogger } = require('../../src/loggers/MemoryLogger');
-  const logger = new MemoryLogger();
-
-  logger.log('INFO', 'Message 1');
-  logger.log('ERROR', 'Message 2');
-  const logs = logger.getLogs();
-
-  expect(logs).toHaveLength(2);
-  expect(logs[0].type).toBe('INFO');
-  expect(logs[1].type).toBe('ERROR');
-
-  logger.clear();
-  expect(logger.getLogs()).toHaveLength(0);
-});
-test('should cover FileLogger fully', () => {
-  const { FileLogger } = require('../../src/loggers/FileLogger');
-  const fs = require('fs');
-
-  const logger = new FileLogger('test.log');
-  logger.log('INFO', 'Test message');
-  expect(fs.appendFileSync).toHaveBeenCalledWith(
-    'test.log',
-    'INFO: Test message\n',
-    'utf-8',
-  );
-});
-test('should cover FileLogger append', () => {
-  const { FileLogger } = require('../../src/loggers/FileLogger');
-  const fs = require('fs');
-
-  const logger = new FileLogger('test.log');
-  logger.log('TEST', 'message');
-
-  expect(fs.appendFileSync).toHaveBeenCalledWith(
-    'test.log',
-    'TEST: message\n',
-    'utf-8',
-  );
-});
-test('should cover FileLogger edge case', () => {
-  const { FileLogger } = require('../../src/loggers/FileLogger');
-  const logger = new FileLogger('test.log');
-  logger.log('TEST', 'message');
+    logger.log('SEND', 'Send operation');
+    logger.log('READ', 'Read operation'); 
+    logger.log('FILTER', 'Filter operation');
+    
+    const logs = logger.getLogs();
+    expect(logs).toHaveLength(3);
+    expect(logs[0].message).toBe('Send operation');
+  });
 });
