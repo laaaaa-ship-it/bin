@@ -1,0 +1,6 @@
+{
+  "from": "charlie@mail.com",
+  "to": "bob@mail.com",
+  "subject": "Another message",
+  "body": "Hi there!"
+}

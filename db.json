@@ -1,0 +1,16 @@
+{
+  "send": [
+    {
+      "id": "e050",
+      "to": "test@example.com",
+      "subject": "Test",
+      "body": "Hello"
+    },
+    {
+      "id": "6555",
+      "to": "ilyasilkin27@gmail.com",
+      "subject": "hi",
+      "body": "h"
+    }
+  ]
+}

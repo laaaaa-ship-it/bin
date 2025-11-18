@@ -1,0 +1,58 @@
+:root{
+  --bg-gradient: linear-gradient(135deg,#f6d365 0%,#fda085 100%);
+  --card-bg: rgba(255,255,255,0.9);
+  --accent: #2b8aef;
+  --muted: #6b7280;
+  --success: #16a34a;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+
+*{box-sizing:border-box;font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background: var(--bg-gradient);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:40px 16px;
+  color:#111827;
+}
+
+h1{margin:0 0 16px;font-size:28px;color:#0f172a}
+
+.controls{
+  display:flex;gap:12px;align-items:center;margin-bottom:18px;width:100%;max-width:900px;
+}
+
+.btn-primary{
+  background:var(--accent);color:white;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;box-shadow:0 6px 18px rgba(43,138,239,0.24);font-weight:600
+}
+
+.btn-primary:disabled{opacity:0.6;cursor:not-allowed}
+
+.btn-outline{
+  background:transparent;color:var(--accent);border:2px solid rgba(255,255,255,0.3);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600
+}
+
+progress{appearance:none;height:10px;border-radius:8px;overflow:hidden;width:320px}
+progress::-webkit-progress-bar{background:rgba(255,255,255,0.2)}
+progress::-webkit-progress-value{background:linear-gradient(90deg,var(--accent),#7dd3fc)}
+
+.animals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;width:100%;max-width:900px}
+
+.animal-card{background:var(--card-bg);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.08);display:flex;flex-direction:column;gap:10px}
+.card-header{display:flex;justify-content:space-between;align-items:center}
+.animal-name{font-weight:700;font-size:16px}
+.animal-order{color:var(--muted);font-size:13px}
+.card-footer{display:flex;justify-content:flex-start;gap:8px;align-items:center}
+
+.status{padding:6px 10px;border-radius:999px;font-weight:600;font-size:12px}
+.status-ожидает{background:#fff3cd;color:var(--warning)}
+.status-в-пути{background:#e0f2fe;color:#0369a1}
+.status-доставлено{background:#ecfdf5;color:var(--success)}
+.status-ошибка{background:#ffe4e6;color:var(--danger)}
+
+.footer{margin-top:28px;color:rgba(15,23,42,0.7);font-size:13px}
